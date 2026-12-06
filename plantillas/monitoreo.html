@@ -1,0 +1,8 @@
+<p>Elige el dispositivo cuyo monitoreo quieres solicitar:</p>
+<form method="POST" action="/monitoreo">
+    <label for="id_dispositivo">Dispositivo:</label>
+    <select name="id_dispositivo" id="id_dispositivo">
+        {{opciones}}
+    </select>
+    <button type="submit">Solicitar monitoreo</button>
+</form>

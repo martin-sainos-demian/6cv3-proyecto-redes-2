@@ -1,0 +1,9 @@
+{
+  "router.lab":      {"A": ["192.168.1.1"]},
+  "switch.lab":      {"A": ["192.168.1.2"]},
+  "servidor.lab":    {"A": ["192.168.1.20"], "AAAA": ["fd00::20"]},
+  "www.lab":         {"CNAME": ["servidor.lab"]},
+  "lab":             {"MX": [[10, "correo.lab"], [20, "respaldo.lab"]]},
+  "correo.lab":      {"A": ["192.168.1.25"]},
+  "respaldo.lab":    {"A": ["192.168.1.26"]}
+}

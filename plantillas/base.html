@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{titulo}}</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; }
+        nav { background: #1f3a5f; padding: 10px 20px; }
+        nav a { color: white; margin-right: 18px; text-decoration: none; }
+        nav a:hover { text-decoration: underline; }
+        main { padding: 20px; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #999; padding: 6px 12px; text-align: left; }
+        th { background: #e8eef5; }
+        td.activo { color: #1a7f37; font-weight: bold; }
+        td.sin-respuesta { color: #c62828; font-weight: bold; }
+        td.abierto { color: #c62828; font-weight: bold; }
+td.resuelto { color: #1a7f37; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Inicio</a>
+        <a href="/dispositivos">Dispositivos</a>
+        <a href="/estado">Estado</a>
+        <a href="/incidentes">Incidentes</a>
+        <a href="/reportes">Reportes</a>
+        <a href="/monitoreo">Monitoreo</a>
+    </nav>
+    <main>
+        <h1>{{titulo}}</h1>
+        {{contenido}}
+    </main>
+</body>
+</html>

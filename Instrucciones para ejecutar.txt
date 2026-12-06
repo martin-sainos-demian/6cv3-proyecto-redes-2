@@ -1,0 +1,102 @@
+PROYECTO FINAL - BASE DE INTEGRACION DEL REGISTRO CENTRAL (V2)
+============================================================
+
+
+Contenido relevante
+-------------------
+registro.py            Registro SQLite persistente y protegido con RLock.
+gestor_principal.py    Puente para subir reportes por FTP y registrar resultados.
+iniciar_plataforma.py  Arranca HTTP + DNS en UN proceso con el MISMO objeto Registro.
+pruebas_registro.py    7 pruebas unitarias del registro central.
+server.py             Servidor HTTP ORIGINAL (importado sin reescribir sus rutas).
+plantillas/, www/      Plantillas HTTP originales.
+ClienteFTP.py          Cliente FTP ORIGINAL.
+ServidorFTP.py         Servidor FTP ORIGINAL (se ejecuta por separado).
+ClienteDNS.py          Cliente DNS ORIGINAL, para consultar nombres.
+ServidorDNS.py         Servidor DNS ORIGINAL; admite registro=registro.
+ProtocoloDNS.py        Codificación y decodificación DNS original.
+zona_lab.json          Zona DNS original.
+
+1. Requisitos
+-------------
+Ubuntu / Python 3. Sin pip ni bibliotecas externas para estos módulos.
+Mantener los archivos en la misma carpeta y las plantillas en plantillas/.
+
+2. Prueba inicial SIN FTP (solo registro + HTTP + DNS)
+------------------------------------------------------
+Desde esta carpeta:
+
+python3 pruebas_registro.py
+
+python3 iniciar_plataforma.py --host-http 127.0.0.1 --puerto-http 8080 \
+  --host-dns 127.0.0.1 --puerto-dns 5300 \
+  --dispositivo router1 192.168.1.1 router \
+  --dispositivo switch1 192.168.1.2 switch
+
+En otra terminal:
+
+curl http://127.0.0.1:8080/dispositivos
+curl http://127.0.0.1:8080/estado
+curl http://127.0.0.1:8080/reportes
+python3 ClienteDNS.py --servidor 127.0.0.1 --puerto 5353
+
+En el menú DNS, opción 1, consultar 'router1.lab'. Debe devolver
+192.168.1.1 desde el registro central.
+
+IMPORTANTE: en ClienteDNS.py, las opciones de menú de REGISTRAR DISPOSITIVO
+y VER DISPOSITIVOS aún usan un Registro() LOCAL independiente si el cliente
+se ejecuta como programa separado. Para registrar equipos en el registro
+central de este ejemplo usa --dispositivo al arrancar la plataforma. Para
+permitir registros remotos desde otro proceso habrá que agregar una API con
+sockets al gestor principal.
+
+3. Prueba de FTP REAL + registro central
+----------------------------------------
+En la máquina FTP, desde la carpeta donde esté ServidorFTP.py:
+
+python3 ServidorFTP.py --host 0.0.0.0 --puerto 2121
+
+En la máquina de la plataforma, preparar el archivo:
+
+echo "Reporte de prueba para el registro central" > reporte.txt
+
+En la misma terminal de la plataforma:
+
+export FTP_PASSWORD='12345'
+python3 iniciar_plataforma.py --host-http 0.0.0.0 --puerto-http 8080 \
+  --host-dns 0.0.0.0 --puerto-dns 5353 \
+  --ftp-host IP_DEL_SERVIDOR_FTP --ftp-puerto 2121 \
+  --ftp-usuario alumno --subir-reporte reporte.txt
+
+Si ambos están en la misma PC: --ftp-host 127.0.0.1
+
+Verificar en el navegador: http://127.0.0.1:8080/reportes
+Debe aparecer 'reporte.txt'. El archivo físicamente reside en ftp_root/
+del servidor FTP, no dentro de la base de datos.
+
+
+4. Interfaces previstas para futuros módulos
+----------------------------------------------
+SNMP, en el MISMO proceso:
+    resultado = gestor.resultado_snmp(id_dispositivo, disponible=False)
+    # Si 'evento' == 'caido', se registra un incidente y encola el aviso.
+
+SMTP, en el MISMO proceso:
+    aviso = gestor.cola_notificaciones.get()
+    # Ejecutar aquí un envío SMTP REAL (aún pendiente).
+    # Solo tras conocer el resultado registrar notificacion(..., 'enviado'/'fallido')
+
+FTP, desde un módulo del gestor:
+    gestor.subir_reporte_ftp(ruta_local, host, puerto, usuario, contrasena,
+                             id_incidente=id_incidente)
+    # Solo añade reporte al registro si STOR finaliza satisfactoriamente.
+
+DNS, desde el gestor:
+    gestor.consultar_dns(cliente_dns, 'router1.lab', 'A')
+
+HTTP ya consume:
+    listar_dispositivos, listar_incidentes, listar_reportes,
+    obtener_dispositivo, anotar_solicitud.
+
+
+
