@@ -22,8 +22,8 @@ from pathlib import Path
 
 BUFFER_SIZE = 4096
 MAX_LINEA = 8192
-HOST_PREDETERMINADO = "127.0.0.1"  # Usar --host 0.0.0.0 para pruebas entre equipos.
-PUERTO_PREDETERMINADO = 2121
+HOST_PREDETERMINADO = "0.0.0.0"  # Usar --host 0.0.0.0 para pruebas entre equipos.
+PUERTO_PREDETERMINADO = 21
 PASV_MIN_PREDETERMINADO = 50000
 PASV_MAX_PREDETERMINADO = 50020
 USUARIO_PREDETERMINADO = "alumno"
@@ -434,7 +434,7 @@ class ServidorFTP:
 def main():
     parser = argparse.ArgumentParser(description="Servidor FTP PASV con sockets de Python")
     parser.add_argument("--host", default=HOST_PREDETERMINADO,
-                        help="127.0.0.1 para local; 0.0.0.0 para red de laboratorio")
+                        help="0.0.0.0 para local; 0.0.0.0 para red de laboratorio")
     parser.add_argument("--puerto", type=int, default=PUERTO_PREDETERMINADO)
     parser.add_argument("--raiz", default="ftp_root", help="Directorio de archivos FTP")
     parser.add_argument("--usuario", default=os.getenv("FTP_USER", USUARIO_PREDETERMINADO))

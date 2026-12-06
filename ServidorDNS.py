@@ -25,7 +25,7 @@ from pathlib import Path
 
 import ProtocoloDNS as dns
 
-HOST_PREDETERMINADO = "127.0.0.1"  # --host 0.0.0.0 para pruebas entre equipos
+HOST_PREDETERMINADO = "0.0.0.0"  # --host 0.0.0.0 para pruebas entre equipos
 PUERTO_PREDETERMINADO = 5353       # el 53 requiere administrador
 ZONA_PREDETERMINADA = str(Path(__file__).with_name("zona_lab.json"))
 SUFIJO = "lab"

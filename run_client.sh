@@ -1,0 +1,1 @@
+python3 ClienteSNMP.py --host 0.0.0.0 --puerto 1161 --nombre Laptop-1

@@ -20,7 +20,7 @@ from pathlib import Path
 
 # Valores usados en la práctica previa. Se pueden cambiar al ejecutar.
 HOST_PREDETERMINADO = "10.179.31.100"
-PUERTO_PREDETERMINADO = 2121
+PUERTO_PREDETERMINADO = 21
 BUFFER_SIZE = 4096
 MAX_LINEA = 8192
 

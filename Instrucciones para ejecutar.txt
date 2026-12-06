@@ -28,17 +28,17 @@ Desde esta carpeta:
 
 python3 pruebas_registro.py
 
-python3 iniciar_plataforma.py --host-http 127.0.0.1 --puerto-http 8080 \
-  --host-dns 127.0.0.1 --puerto-dns 5300 \
+python3 iniciar_plataforma.py --host-http 0.0.0.0 --puerto-http 8080 \
+  --host-dns 0.0.0.0 --puerto-dns 5300 \
   --dispositivo router1 192.168.1.1 router \
   --dispositivo switch1 192.168.1.2 switch
 
 En otra terminal:
 
-curl http://127.0.0.1:8080/dispositivos
-curl http://127.0.0.1:8080/estado
-curl http://127.0.0.1:8080/reportes
-python3 ClienteDNS.py --servidor 127.0.0.1 --puerto 5353
+curl http://0.0.0.0:8080/dispositivos
+curl http://0.0.0.0:8080/estado
+curl http://0.0.0.0:8080/reportes
+python3 ClienteDNS.py --servidor 0.0.0.0 --puerto 5353
 
 En el menú DNS, opción 1, consultar 'router1.lab'. Debe devolver
 192.168.1.1 desde el registro central.
@@ -68,9 +68,9 @@ python3 iniciar_plataforma.py --host-http 0.0.0.0 --puerto-http 8080 \
   --ftp-host IP_DEL_SERVIDOR_FTP --ftp-puerto 2121 \
   --ftp-usuario alumno --subir-reporte reporte.txt
 
-Si ambos están en la misma PC: --ftp-host 127.0.0.1
+Si ambos están en la misma PC: --ftp-host 0.0.0.0
 
-Verificar en el navegador: http://127.0.0.1:8080/reportes
+Verificar en el navegador: http://0.0.0.0:8080/reportes
 Debe aparecer 'reporte.txt'. El archivo físicamente reside en ftp_root/
 del servidor FTP, no dentro de la base de datos.
 

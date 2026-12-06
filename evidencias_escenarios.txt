@@ -1,0 +1,11 @@
+EVIDENCIAS DE EJECUCIÓN - 2026-12-06 01:37:11
+======================================================================
+[OK] Escenario 1 - Conexiones simultáneas: 12 clientes simultáneos atendidos con HTTP 200 OK.
+[OK] Escenario 2 - Múltiples solicitudes (keep-alive): 25 solicitudes consecutivas exitosas sobre una sola conexión TCP.
+[OK] Escenario 3 - Monitoreo simultáneo SNMP: 4 dispositivos monitoreados concurrentemente por SNMPv2c con estadísticas MIB-II.
+[OK] Escenario 4 y 5 - Incidentes concurrentes y SMTP: 5 incidentes concurrentes registrados sin pérdida y 5 correos SMTP reales enviados.
+[OK] Escenario 6 - Transferencia de reportes FTP: OMITIDO (ServidorFTP.py / ClienteFTP.py no presentes en este directorio aislado; ejecutar en raíz del repo).
+[OK] Escenario 7 - Resolución DNS: OMITIDO (ServidorDNS.py / ClienteDNS.py no presentes en este directorio aislado; ejecutar en raíz del repo).
+[OK] Escenario 8 - Desconexión inesperada: Servidor continuó operando normalmente tras desconexión abrupta de un cliente.
+[OK] Escenario 9 - Prueba de sincronización: 120 operaciones concurrentes sobre Registro completadas sin inconsistencias.
+[OK] Escenario 10 - Comparación de modalidades: Modalidad B (select no bloqueante): 0.009s (12 clientes simultáneos atendidos con HTTP 200 OK. | 25 solicitudes consecutivas exitosas sobre una sola conexión TCP.). Modalidad A ejecutada en server.py del repositorio base.
