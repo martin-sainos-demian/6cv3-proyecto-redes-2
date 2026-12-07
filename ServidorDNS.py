@@ -26,7 +26,7 @@ from pathlib import Path
 import ProtocoloDNS as dns
 
 HOST_PREDETERMINADO = "0.0.0.0"  # --host 0.0.0.0 para pruebas entre equipos
-PUERTO_PREDETERMINADO = 5353       # el 53 requiere administrador
+PUERTO_PREDETERMINADO = 5300       # el 53 requiere administrador
 ZONA_PREDETERMINADA = str(Path(__file__).with_name("zona_lab.json"))
 SUFIJO = "lab"
 TTL = 60
@@ -231,6 +231,7 @@ class ServidorDNS:
                        for f in (self._bucle_udp, self._bucle_tcp)]
         for hilo in self.bucles:
             hilo.start()
+        return self.puerto
 
     def cerrar(self):
         """Deja de aceptar, espera a los hilos en curso y cierra los sockets."""

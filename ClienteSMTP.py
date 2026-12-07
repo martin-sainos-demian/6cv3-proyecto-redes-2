@@ -38,7 +38,7 @@ class ClienteSMTP:
         timeout=10.0,
     ):
         self.host = host or os.getenv("SMTP_HOST", "0.0.0.0")
-        self.puerto = int(puerto if puerto is not None else os.getenv("SMTP_PORT", "63212"))
+        self.puerto = int(puerto if puerto is not None else os.getenv("SMTP_PORT", "25"))
         self.usuario = usuario if usuario is not None else os.getenv("SMTP_USER", "")
         self.contrasena = contrasena if contrasena is not None else os.getenv("SMTP_PASSWORD", "")
         self.remitente = remitente or os.getenv("SMTP_FROM", "monitoreo@laboratorio.local")
@@ -175,7 +175,7 @@ class TrabajadorSMTP:
 class ServidorSMTPLocal:
     """Servidor SMTP TCP mínimo (RFC 5321) para pruebas locales sin relay externo."""
 
-    def __init__(self, host="0.0.0.0", puerto=63212):
+    def __init__(self, host="0.0.0.0", puerto=25):
         self.host = host
         self.puerto = puerto
         self._cierre = threading.Event()

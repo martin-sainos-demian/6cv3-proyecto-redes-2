@@ -38,7 +38,7 @@ En otra terminal:
 curl http://0.0.0.0:8080/dispositivos
 curl http://0.0.0.0:8080/estado
 curl http://0.0.0.0:8080/reportes
-python3 ClienteDNS.py --servidor 0.0.0.0 --puerto 5353
+python3 ClienteDNS.py --servidor 0.0.0.0 --puerto 5300
 
 En el menú DNS, opción 1, consultar 'router1.lab'. Debe devolver
 192.168.1.1 desde el registro central.
@@ -64,7 +64,7 @@ En la misma terminal de la plataforma:
 
 export FTP_PASSWORD='12345'
 python3 iniciar_plataforma.py --host-http 0.0.0.0 --puerto-http 8080 \
-  --host-dns 0.0.0.0 --puerto-dns 5353 \
+  --host-dns 0.0.0.0 --puerto-dns 5300 \
   --ftp-host IP_DEL_SERVIDOR_FTP --ftp-puerto 2121 \
   --ftp-usuario alumno --subir-reporte reporte.txt
 

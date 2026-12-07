@@ -28,7 +28,7 @@ except ImportError:
 
 try:
     from ServidorDNS import ServidorDNS
-    from ClienteDNS import ClienteDNS
+    from ClienteDNS import ClienteDNS, ErrorDNS
 except ImportError:
     ServidorDNS = None
     ClienteDNS = None
@@ -81,6 +81,35 @@ def _iniciar_http_modalidad_b(registro):
     hilo = threading.Thread(target=srv.ejecutar, daemon=True)
     hilo.start()
     return srv, puerto, hilo
+
+
+def _iniciar_http_modalidad_a(registro):
+    """Modalidad A: server.py (hilo por conexión) en un puerto libre."""
+    http_mod_a.registro = registro
+    cierre = threading.Event()
+    escucha = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    escucha.bind(("0.0.0.0", 0))
+    escucha.listen(64)
+    escucha.settimeout(0.2)
+
+    def aceptar():
+        while not cierre.is_set():
+            try:
+                cliente, _ = escucha.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            threading.Thread(target=http_mod_a.atender_cliente,
+                             args=(cliente, cierre), daemon=True).start()
+
+    hilo = threading.Thread(target=aceptar, daemon=True)
+    hilo.start()
+
+    def detener():
+        cierre.set()
+        escucha.close()
+    return detener, escucha.getsockname()[1], hilo
 
 
 def escenario_1_conexiones_simultaneas(puerto_http):
@@ -210,9 +239,15 @@ def escenario_6_transferencia_ftp(tmp_dir):
 
     raiz_ftp = Path(tmp_dir) / "ftp_root"
     raiz_ftp.mkdir(parents=True, exist_ok=True)
-    srv_ftp = ServidorFTP(host="0.0.0.0", puerto=0, directorio_raiz=str(raiz_ftp),
+    srv_ftp = ServidorFTP(host="0.0.0.0", puerto=0, raiz=str(raiz_ftp),
                           usuario="alumno", contrasena="redes")
-    puerto_ftp = srv_ftp.iniciar() if hasattr(srv_ftp, "iniciar") else 2121
+    import socket as _s, threading as _t
+    with _s.socket() as _tmp:
+        _tmp.bind(("127.0.0.1", 0))
+        puerto_ftp = _tmp.getsockname()[1]
+    srv_ftp.puerto = puerto_ftp
+    _t.Thread(target=srv_ftp.servir, daemon=True).start()
+    time.sleep(0.5)
     reg = Registro(Path(tmp_dir) / "esc6.db")
     gestor = GestorPrincipal(reg)
     try:
@@ -244,8 +279,13 @@ def escenario_7_resolucion_dns(tmp_dir):
     try:
         cli = ClienteDNS("0.0.0.0", puerto_dns)
         gestor = GestorPrincipal(reg)
-        res_a = gestor.consultar_dns(cli, "web-lab.lab.local", "A")
-        res_err = gestor.consultar_dns(cli, "inexistente.lab.local", "A")
+        res_a = gestor.consultar_dns(cli, "web-lab.lab", "A")
+        try:
+            gestor.consultar_dns(cli, "inexistente.lab", "A")
+            raise AssertionError("Un dominio inexistente debió dar NXDOMAIN")
+        except ErrorDNS as error:
+            assert error.codigo == "NXDOMAIN", error.codigo
+            res_err = error.codigo
         assert res_a is not None, "Consulta A falló"
         return f"Consultas DNS ejecutadas y registradas (A={res_a}, error={res_err})."
     finally:
@@ -310,10 +350,18 @@ def escenario_10_comparacion_modalidades(tmp_dir):
     srv_b.detener()
     hilo_b.join(timeout=3)
 
-    if http_mod_a is not None and hasattr(http_mod_a, "atender_cliente"):
-        dur_a_txt = "Modalidad A disponible en server.py"
+    if http_mod_a is None:
+        dur_a_txt = "Modalidad A no disponible (falta server.py)"
     else:
-        dur_a_txt = "Modalidad A ejecutada en server.py del repositorio base"
+        detener_a, puerto_a, hilo_a = _iniciar_http_modalidad_a(reg)
+        t0_a = time.perf_counter()
+        res1_a = escenario_1_conexiones_simultaneas(puerto_a)
+        res2_a = escenario_2_multiples_solicitudes(puerto_a)
+        dur_a = time.perf_counter() - t0_a
+        detener_a()
+        hilo_a.join(timeout=3)
+        dur_a_txt = (f"Modalidad A (bloqueante + hilos): {dur_a:.3f}s "
+                     f"({res1_a} | {res2_a})")
 
     reg.cerrar()
     return (

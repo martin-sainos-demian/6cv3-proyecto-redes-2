@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--host-http", default="0.0.0.0")
     parser.add_argument("--puerto-http", type=int, default=8080)
     parser.add_argument("--host-dns", default="0.0.0.0")
-    parser.add_argument("--puerto-dns", type=int, default=5353)
+    parser.add_argument("--puerto-dns", type=int, default=5300)
     parser.add_argument("--sin-dns", action="store_true")
 
     # SNMP
@@ -42,7 +42,7 @@ def main():
 
     # SMTP
     parser.add_argument("--smtp-host", default=os.getenv("SMTP_HOST", "0.0.0.0"))
-    parser.add_argument("--smtp-puerto", type=int, default=int(os.getenv("SMTP_PORT", "63212")))
+    parser.add_argument("--smtp-puerto", type=int, default=int(os.getenv("SMTP_PORT", "25")))
     parser.add_argument("--smtp-destino", default=os.getenv("SMTP_TO", "admin@laboratorio.local"))
     parser.add_argument("--sin-smtp", action="store_true")
 

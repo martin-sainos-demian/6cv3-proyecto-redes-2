@@ -20,7 +20,7 @@ flowchart TB
     GESTOR -->|"semaforo_ftp (BoundedSemaphore)"| FTP["ClienteFTP.py\n(Canal Control + PASV)"]
 
     SNMP <-->|"SNMPv2c UDP 161"| AGENTES["Agentes SNMP\n(Routers/Switches/Local)"]
-    SMTP -->|"SMTP TCP 25/63212"| SRV_SMTP["Servidor SMTP"]
+    SMTP -->|"SMTP TCP 25/25"| SRV_SMTP["Servidor SMTP"]
     FTP <-->|"FTP TCP 21/2121"| SRV_FTP["ServidorFTP.py"]
 ```
 
@@ -77,7 +77,7 @@ En **Modalidad B (`server_select.py`)**, el demultiplexador de eventos `select.s
   - `1.3.6.1.2.1.2.1.0` (`ifNumber`), `...2.2.1.2` (`ifDescr`), `...2.2.1.8` (`ifOperStatus`), `...2.2.1.10` (`ifInOctets`), `...2.2.1.16` (`ifOutOctets`).
 
 ### 3.4 SMTP (`ClienteSMTP.py`)
-- **Transporte:** TCP (puertos 25, 587 o 63212 local).
+- **Transporte:** TCP (puertos 25, 587 o 25 local).
 - **Intercambio de comandos y respuestas:**
   1. Servidor envía `220 <dominio> ESMTP`.
   2. Cliente envía `EHLO <host>` -> Servidor responde `250`.

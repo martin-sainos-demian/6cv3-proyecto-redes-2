@@ -27,7 +27,7 @@ from datetime import datetime
 
 import ProtocoloDNS as dns
 
-SERVIDOR_PREDETERMINADO = "8.8.8.8"  # Para el servidor de laboratorio: --servidor IP --puerto 5353
+SERVIDOR_PREDETERMINADO = "8.8.8.8"  # Para el servidor de laboratorio: --servidor IP --puerto 5300
 PUERTO_PREDETERMINADO = 53
 TIPOS_CONSULTA = ("A", "AAAA", "MX")
 
