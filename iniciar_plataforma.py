@@ -82,6 +82,7 @@ def main():
         for nombre, ip, tipo in args.dispositivo:
             try:
                 creado = registro.registrar_dispositivo(nombre, ip, tipo)
+                creado = registro.actualizar_dispositivo(nombre, ip, tipo)
                 print("Registrado:", creado, flush=True)
             except ValueError as exc:
                 print("Aviso de alta:", exc, flush=True)
@@ -95,13 +96,21 @@ def main():
                 )
                 print("Reporte FTP registrado:", resultado["nombre"], flush=True)
 
-        if args.con_ftp or args.servicios_locales:
+        if args.con_ftp:
             ruta_ftp = Path(__file__).with_name("ServidorFTP.py")
+
             if ruta_ftp.is_file():
-                proceso_ftp = subprocess.Popen([sys.executable, str(ruta_ftp)])
-                print(f"ServidorFTP.py iniciado (PID {proceso_ftp.pid})", flush=True)
-            else:
-                print("Aviso: no se encontró ServidorFTP.py junto a iniciar_plataforma.py", flush=True)
+                proceso_ftp = subprocess.Popen([
+                    sys.executable,
+                    str(ruta_ftp),
+                    "--puerto", str(args.ftp_puerto)
+                ])
+
+                print(
+                    f"ServidorFTP.py iniciado en puerto {args.ftp_puerto} "
+                    f"(PID {proceso_ftp.pid})",
+                    flush=True
+                )
 
         if args.servicios_locales:
             puerto_snmp_uso = 1161 if args.snmp_puerto == 161 else args.snmp_puerto
@@ -115,6 +124,7 @@ def main():
                   flush=True)
 
         http.registro = registro
+        http.gestor = gestor
         http.HOST = args.host_http
         http.PORT = args.puerto_http
 

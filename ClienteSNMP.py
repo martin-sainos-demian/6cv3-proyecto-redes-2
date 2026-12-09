@@ -535,16 +535,26 @@ class TrabajadorSNMP:
     """Atiende solicitudes de monitoreo (HTTP) y sondeo periódico por SNMP."""
 
     def __init__(self, gestor, cliente_snmp=None, puerto_snmp=161,
-                 max_concurrentes=4, intervalo_sondeo=15.0,
-                 umbral_octets_anomalia=100_000_000):
+             comunidad="public",
+             max_concurrentes=4, intervalo_sondeo=15.0,
+             umbral_octets_anomalia=100_000_000):
         self.gestor = gestor
         self.registro = gestor.registro
-        self.cliente = cliente_snmp or ClienteSNMP(puerto=puerto_snmp)
+
         self.puerto_snmp = puerto_snmp
+        self.cliente = cliente_snmp or ClienteSNMP(
+            comunidad=comunidad,
+            puerto=puerto_snmp,
+            timeout=2.0,
+            reintentos=2,
+            version=SNMP_V2C
+        )
+
         self.semaforo_snmp = threading.BoundedSemaphore(max_concurrentes)
         self.intervalo_sondeo = intervalo_sondeo
         self.umbral_octets_anomalia = umbral_octets_anomalia
         self._hilo = None
+        
 
     def monitorear_dispositivo(self, dispositivo, puerto=None):
         """Ejecuta una consulta SNMP real a un dispositivo y actualiza el gestor."""

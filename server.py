@@ -128,7 +128,10 @@ from html import escape
 from datos_ejemplo import RegistroEjemplo
 
 # Simulación del registro central. Se sustituye por Registro (registro.py)
-registro = RegistroEjemplo()
+# registro = RegistroEjemplo()
+# GestorPrincipal (lo asigna iniciar_plataforma.py). Aporta las estadísticas
+# SNMP más recientes; si es None, /estadisticas solo muestra datos del registro.
+gestor = None
 
 HOST = "192.168.0.22"
 #HOST = "0.0.0.0"
@@ -480,6 +483,92 @@ def manejar_reportes(peticion):
     pagina = armar_pagina("Reportes", "reportes.html", {"filas": filas})
     return ("200 OK", TIPO_HTML, pagina)
 
+def manejar_estadisticas(peticion):
+    """
+    Manejador de GET /estadisticas. Estadísticas de monitoreo: resumen
+    general del registro y última lectura SNMP (interfaces y tráfico) por
+    dispositivo.
+
+    Entrada:
+        peticion (dict): no se usa.
+
+    Salida:
+        ("200 OK", text/html, página) con dos tablas.
+
+    Comportamiento:
+        1. Si el registro tiene obtener_resumen(), lo usa para leer
+           dispositivos, incidentes, solicitudes y reportes en una sola
+           sección crítica (lectura consistente).
+        2. Cuenta dispositivos por estado, incidentes abiertos/totales y
+           solicitudes por estado.
+        3. Pide al gestor (si existe) las estadísticas SNMP guardadas y arma
+           una fila por dispositivo: nombre SNMP, uptime, interfaces,
+           octetos de entrada/salida y hora de la lectura.
+
+    Limitaciones conocidas:
+        - Las lecturas SNMP viven en memoria: se pierden al reiniciar y
+          aparecen "sin lectura" hasta el primer sondeo del dispositivo.
+    """
+    if hasattr(registro, "obtener_resumen"):
+        resumen = registro.obtener_resumen()
+        dispositivos = resumen["dispositivos"]
+        incidentes = resumen["incidentes"]
+        solicitudes = resumen["solicitudes"]
+        reportes = resumen["reportes"]
+    else:
+        dispositivos = registro.listar_dispositivos()
+        incidentes = registro.listar_incidentes()
+        solicitudes, reportes = [], registro.listar_reportes()
+
+    activos = sum(1 for d in dispositivos if d["estado"] == "activo")
+    abiertos = sum(1 for i in incidentes if i["abierto"])
+    por_estado = {}
+    for sol in solicitudes:
+        por_estado[sol["estado"]] = por_estado.get(sol["estado"], 0) + 1
+    texto_sol = ", ".join(f"{k}: {v}" for k, v in sorted(por_estado.items())) or "ninguna"
+
+    resumen_filas = ""
+    for etiqueta, valor in (
+        ("Dispositivos registrados", len(dispositivos)),
+        ("Dispositivos activos", activos),
+        ("Dispositivos sin respuesta", len(dispositivos) - activos),
+        ("Incidentes totales", len(incidentes)),
+        ("Incidentes abiertos", abiertos),
+        ("Solicitudes de monitoreo", texto_sol),
+        ("Reportes almacenados", len(reportes)),
+    ):
+        resumen_filas += f"<tr><td>{escape(etiqueta)}</td><td>{escape(str(valor))}</td></tr>\n"
+
+    lecturas = gestor.obtener_estadisticas_snmp() if gestor is not None else {}
+    filas = ""
+    for d in dispositivos:
+        st = lecturas.get(d["id"])
+        if st is None:
+            filas += (
+                f"<tr><td>{escape(d['nombre'])}</td>"
+                '<td colspan="5">sin lectura SNMP todavía</td></tr>\n'
+            )
+            continue
+        ifaces = ", ".join(
+            f"{i['nombre']} ({i['estado']})" for i in st.get("interfaces", [])
+        )
+        filas += (
+            "<tr>"
+            f"<td>{escape(d['nombre'])}</td>"
+            f"<td>{escape(str(st.get('sysUpTime', '')))}</td>"
+            f"<td>{escape(ifaces)}</td>"
+            f"<td>{escape(str(st.get('total_in_octets', 0)))}</td>"
+            f"<td>{escape(str(st.get('total_out_octets', 0)))}</td>"
+            f"<td>{escape(str(st.get('actualizado', '')))}</td>"
+            "</tr>\n"
+        )
+    if not filas:
+        filas = '<tr><td colspan="6">No hay dispositivos registrados</td></tr>'
+
+    pagina = armar_pagina("Estadísticas", "estadisticas.html",
+                          {"resumen": resumen_filas, "filas": filas})
+    return ("200 OK", TIPO_HTML, pagina)
+
 def manejar_monitoreo_formulario(peticion):
     """
     Manejador de GET /monitoreo. Muestra el formulario para solicitar un
@@ -712,6 +801,7 @@ TABLA_RUTAS = { # Tabla de rutas: (método, ruta) -> función manejadora
     ("GET", "/incidentes"): manejar_incidentes,
     ("GET", "/estado"): manejar_estado,
     ("GET", "/reportes"): manejar_reportes,
+    ("GET", "/estadisticas"): manejar_estadisticas,
     ("GET", "/monitoreo"): manejar_monitoreo_formulario,
     ("POST", "/monitoreo"): manejar_monitoreo_solicitud,
     ("POST", "/saludo"): manejar_saludo,

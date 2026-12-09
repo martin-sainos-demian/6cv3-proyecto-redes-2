@@ -128,10 +128,45 @@ class Registro:
                 raise ValueError(f"Ya existe un dispositivo con la ip '{ip}'")
             cursor = self._db.execute(
                 "INSERT INTO dispositivos(nombre,nombre_key,ip,tipo,estado) VALUES(?,?,?,?,?)",
-                (nombre, nombre.casefold(), ip, tipo, "activo")
+                (nombre, nombre.casefold(), ip, tipo, "desconocido")
             )
             return self.obtener_dispositivo(cursor.lastrowid)
 
+    def actualizar_dispositivo(self, nombre, ip, tipo):
+        nombre = self._texto_obligatorio(nombre, "nombre")
+        tipo = self._texto_obligatorio(tipo, "tipo")
+        ip = self._texto_obligatorio(ip, "ip")
+
+        try:
+            ip = str(ipaddress.ip_address(ip))
+        except ValueError as error:
+            raise ValueError(f"IP inválida: {ip}") from error
+
+        with self._lock, self._db:
+            existente = self._db.execute(
+                "SELECT id FROM dispositivos WHERE nombre_key=?",
+                (nombre.casefold(),)
+            ).fetchone()
+
+            if existente is None:
+                return self.registrar_dispositivo(nombre, ip, tipo)
+
+            conflicto = self._db.execute(
+                "SELECT id FROM dispositivos WHERE ip=? AND id<>?",
+                (ip, existente["id"])
+            ).fetchone()
+
+            if conflicto:
+                raise ValueError(f"La IP {ip} ya pertenece a otro dispositivo")
+
+            self._db.execute("""
+                UPDATE dispositivos
+                SET nombre=?, ip=?, tipo=?
+                WHERE id=?
+            """, (nombre, ip, tipo, existente["id"]))
+
+            return self.obtener_dispositivo(existente["id"])
+            
     def listar_dispositivos(self):
         with self._lock:
             filas = self._db.execute(
