@@ -2,7 +2,7 @@ from ClienteSMTP import ServidorSMTPLocal
 from email import message_from_string, policy
 import time
 
-PORT = 2526
+PORT = 2527
 
 servidor = ServidorSMTPLocal(
     host="0.0.0.0",

@@ -1,0 +1,10 @@
+REPORTE DE INCIDENTE DE INFRAESTRUCTURA DE RED
+================================================
+ID Incidente  : 3
+Fecha y hora  : 2026-12-09 15:34:49
+Tipo          : sin respuesta
+Dispositivo   : router1 (ID: 1)
+Dirección IP  : 127.0.0.1
+Tipo equipo   : router
+Estado        : sin respuesta
+Descripción   : Fallo SNMP: Sin respuesta SNMP de 127.0.0.1:161 tras 2 intento(s)

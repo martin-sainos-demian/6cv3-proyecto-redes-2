@@ -4,12 +4,12 @@ import smtplib
 
 cliente = ClienteSMTP(
     host="${1:-0.0.0.0}",
-    puerto=${2:-2525}
+    puerto=${2:-2527}
 )
 
 dispositivo = {
-    "nombre": "Router-1",
-    "ip": "127.0.0.1",
+    "nombre": "router1.lab",
+    "ip": "192.168.0.103",
     "tipo": "router",
     "estado": "sin respuesta"
 }
