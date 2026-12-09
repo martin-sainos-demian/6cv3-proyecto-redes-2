@@ -1,0 +1,1 @@
+python3 ClienteDNS.py --servidor 0.0.0.0 --puerto 5300
